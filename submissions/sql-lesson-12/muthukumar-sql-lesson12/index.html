@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Lesson 12 — ஊடாடும் Query &amp; Table சிம்முலேட்டர்</title>
+  <style>
+    :root {
+      --bg: #f4f6f8; --card: #ffffff; --ink: #16202a; --muted: #52606d;
+      --line: #d9e2ec; --accent: #0f5c4d; --accent-soft: #e6f4f1;
+      --err-bg: #fdecec; --err-ink: #9b1c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.5;
+    }
+    header { background: var(--card); border-bottom: 1px solid var(--line); padding: 18px 20px; }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    main { padding: 20px; display: grid; gap: 16px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    button {
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      padding: 8px 12px; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button:hover { filter: brightness(0.97); }
+    textarea {
+      width: 100%; min-height: 120px; padding: 12px; border: 1px solid var(--line);
+      border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem; resize: vertical;
+    }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+    .status {
+      padding: 10px 12px; border-radius: 8px; font-size: 0.9rem;
+      background: var(--accent-soft); color: var(--accent); font-weight: 600; overflow-wrap: anywhere;
+    }
+    .status.error { background: var(--err-bg); color: var(--err-ink); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    th { background: #f0f4f8; }
+    .hint { color: var(--muted); font-size: 0.88rem; margin: 8px 0 0; }
+    code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; font-size: 0.88em; }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 16px 20px 28px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>SQL Lesson 12 — ஊடாடும் Query &amp; Table சிம்முலேட்டர்</h1>
+      <p class="sub">12-ஆம் வகுப்பு கணினி அறிவியல் · <code>students</code> அட்டவணையில் CREATE TABLE, INSERT, SELECT, WHERE, ORDER BY, UPDATE, DELETE ஆகியவற்றைச் சோதிக்கவும்</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <div class="presets">
+        <button type="button" data-sql="SELECT * FROM students;">SELECT *</button>
+        <button type="button" data-sql="SELECT name, marks FROM students WHERE marks >= 80 ORDER BY marks DESC;">WHERE + ORDER BY</button>
+        <button type="button" data-sql="SELECT name, marks FROM students WHERE marks >= 60 AND marks < 90 ORDER BY marks;">WHERE AND</button>
+        <button type="button" data-sql="SELECT name FROM students WHERE name LIKE 'A%';">WHERE LIKE</button>
+        <button type="button" data-sql="SELECT COUNT(*) FROM students;">COUNT(*)</button>
+        <button type="button" data-sql="INSERT INTO students VALUES (105, 'Divya', 'XII-A', 91);">INSERT</button>
+        <button type="button" data-sql="UPDATE students SET marks = 95 WHERE rollno = 102;">UPDATE</button>
+        <button type="button" data-sql="DELETE FROM students WHERE rollno = 103;">DELETE</button>
+        <button type="button" data-sql="CREATE TABLE students (rollno INT PRIMARY KEY, name VARCHAR(30), class VARCHAR(10), marks INT); INSERT INTO students VALUES (101, 'Anitha', 'XII-A', 88); INSERT INTO students VALUES (102, 'Bala', 'XII-A', 74); INSERT INTO students VALUES (103, 'Chandru', 'XII-B', 62); INSERT INTO students VALUES (104, 'Deepa', 'XII-B', 93);">CREATE TABLE + INSERT</button>
+      </div>
+
+      <textarea id="sqlInput" spellcheck="false" aria-label="SQL query">SELECT * FROM students;</textarea>
+
+      <div class="bar">
+        <button type="button" class="primary" id="runBtn">இயக்கு (Run SQL)</button>
+        <button type="button" id="resetBtn">அசல் அட்டவணை (Reset)</button>
+      </div>
+      <p class="hint">ஒரே நேரத்தில் பல கட்டளைகளை <code>;</code> கொண்டு பிரித்து இயக்கலாம். ஆதரவு: CREATE TABLE, DROP TABLE, INSERT, SELECT (WHERE, AND/OR, LIKE, ORDER BY, COUNT(*)), UPDATE, DELETE.</p>
+    </section>
+
+    <section class="panel">
+      <div id="statusBox" class="status">தயார். ஒரு SQL கட்டளையை இயக்கவும்.</div>
+      <div id="resultArea"></div>
+    </section>
+  </main>
+
+  <footer>
+    @created by P.MuthuKumar, GGHSS, Pochampalli, Krishnagiri
+  </footer>
+
+  <script>
+    const DEFAULT_SCHEMA = [
+      { name: "rollno", type: "INT PRIMARY KEY" },
+      { name: "name", type: "VARCHAR(30)" },
+      { name: "class", type: "VARCHAR(10)" },
+      { name: "marks", type: "INT" }
+    ];
+    const INITIAL_ROWS = [
+      { rollno: 101, name: "Anitha", class: "XII-A", marks: 88 },
+      { rollno: 102, name: "Bala", class: "XII-A", marks: 74 },
+      { rollno: 103, name: "Chandru", class: "XII-B", marks: 62 },
+      { rollno: 104, name: "Deepa", class: "XII-B", marks: 93 }
+    ];
+
+    const clone = (v) => JSON.parse(JSON.stringify(v));
+    let schema = clone(DEFAULT_SCHEMA);
+    let rows = clone(INITIAL_ROWS);
+
+    const sqlInput = document.getElementById("sqlInput");
+    const statusBox = document.getElementById("statusBox");
+    const resultArea = document.getElementById("resultArea");
+
+    function setStatus(msg, isError = false) {
+      statusBox.textContent = msg;
+      statusBox.classList.toggle("error", isError);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderTable(data, columns) {
+      const cols = columns && columns.length ? columns : (data.length ? Object.keys(data[0]) : []);
+      if (!cols.length) { resultArea.innerHTML = "<p>காட்டக்கூடிய பதிவுகள் இல்லை.</p>"; return; }
+      const head = cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("");
+      const body = data.length
+        ? data.map((r) => "<tr>" + cols.map((c) => `<td>${escapeHtml(r[c] === null || r[c] === undefined ? "NULL" : r[c])}</td>`).join("") + "</tr>").join("")
+        : `<tr><td colspan="${cols.length}" style="text-align:center;color:#52606d">பதிவுகள் இல்லை (0 rows)</td></tr>`;
+      resultArea.innerHTML = `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+
+    function schemaCols() { return schema.map((c) => c.name); }
+
+    function requireTable(tableName) {
+      if (String(tableName).toLowerCase() !== "students") {
+        throw new Error("இந்த மாதிரியில் 'students' அட்டவணை மட்டுமே ஆதரிக்கப்படுகிறது.");
+      }
+      if (!schema.length) {
+        throw new Error("'students' அட்டவணை இல்லை. முதலில் CREATE TABLE students (...) இயக்கவும்.");
+      }
+    }
+
+    function resolveColumn(name) {
+      const found = schema.find((c) => c.name.toLowerCase() === String(name).toLowerCase());
+      if (!found) throw new Error(`'${name}' என்ற நெடுவரிசை (column) இல்லை.`);
+      return found;
+    }
+
+    function splitTopLevel(str, sepChar) {
+      const parts = []; let cur = ""; let quote = null; let depth = 0;
+      for (const ch of str) {
+        if (quote) { cur += ch; if (ch === quote) quote = null; continue; }
+        if (ch === "'" || ch === '"') { quote = ch; cur += ch; continue; }
+        if (ch === "(") depth++;
+        if (ch === ")") depth--;
+        if (ch === sepChar && depth === 0) { parts.push(cur.trim()); cur = ""; continue; }
+        cur += ch;
+      }
+      if (cur.trim()) parts.push(cur.trim());
+      return parts;
+    }
+
+    function splitByWord(str, word) {
+      const re = new RegExp("\\s+" + word + "\\s+", "gi");
+      const parts = []; let last = 0; let quote = null;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (quote) { if (ch === quote) quote = null; continue; }
+        if (ch === "'" || ch === '"') { quote = ch; continue; }
+        if (/\s/.test(ch)) {
+          re.lastIndex = i;
+          const m = re.exec(str);
+          if (m && m.index === i) {
+            parts.push(str.slice(last, i).trim());
+            last = i + m[0].length;
+            i = last - 1;
+          }
+        }
+      }
+      parts.push(str.slice(last).trim());
+      return parts.filter(Boolean);
+    }
+
+    function parseValue(raw) {
+      const t = String(raw).trim();
+      if (t.length >= 2 && ((t[0] === "'" && t[t.length - 1] === "'") || (t[0] === '"' && t[t.length - 1] === '"'))) {
+        return t.slice(1, -1).replace(/''/g, "'");
+      }
+      if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
+      if (/^NULL$/i.test(t)) return null;
+      throw new Error(`மதிப்பு ${t} சரியாக இல்லை — எழுத்துகளுக்கு quotes (எ.கா. 'Anitha') பயன்படுத்தவும்.`);
+    }
+
+    function coerceValue(col, value) {
+      if (value === null) return null;
+      if (/INT|NUM|DEC|FLOAT|DOUBLE|REAL/i.test(col.type || "")) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) throw new Error(`'${col.name}' column-க்கு எண் மதிப்பு தேவை: ${value}`);
+        return n;
+      }
+      return String(value);
+    }
+
+    function compare(op, left, right) {
+      if (left === null || left === undefined) return false;
+      if (op === "=") return left === right;
+      if (op === "<>" || op === "!=") return left !== right;
+      let c;
+      if (typeof left === "number" && typeof right === "number") c = left - right;
+      else c = String(left).localeCompare(String(right));
+      if (op === ">=") return c >= 0;
+      if (op === "<=") return c <= 0;
+      if (op === ">") return c > 0;
+      if (op === "<") return c < 0;
+      return false;
+    }
+
+    function evalCondition(row, cond) {
+      const m = cond.trim().match(/^([A-Za-z_][A-Za-z0-9_]*)\s*(>=|<=|<>|!=|=|>|<|LIKE)\s*([\s\S]+)$/i);
+      if (!m) throw new Error(`WHERE நிபந்தனை சரியில்லை: "${cond}" (எ.கா. marks >= 80)`);
+      const col = resolveColumn(m[1]);
+      const op = m[2].toUpperCase();
+      const valRaw = m[3];
+      if (op === "LIKE") {
+        const pattern = String(parseValue(valRaw));
+        const rx = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".");
+        return new RegExp("^" + rx + "$", "i").test(String(row[col.name] ?? ""));
+      }
+      return compare(op, row[col.name], parseValue(valRaw));
+    }
+
+    function matchesWhere(row, whereStr) {
+      return splitByWord(whereStr, "OR").some((orPart) =>
+        splitByWord(orPart, "AND").every((cond) => evalCondition(row, cond))
+      );
+    }
+
+    function primaryKeyName() { return schema.length ? schema[0].name : null; }
+
+    function executeOne(query) {
+      let m;
+
+      // CREATE TABLE
+      m = query.match(/^CREATE\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*\(([\s\S]+)\)$/i);
+      if (m) {
+        const ifNotExists = !!m[1];
+        const tableName = m[2];
+        if (tableName.toLowerCase() !== "students") throw new Error("இந்த மாதிரியில் 'students' அட்டவணை மட்டுமே ஆதரிக்கப்படுகிறது.");
+        if (ifNotExists && schema.length) return "CREATE TABLE: 'students' ஏற்கனவே உள்ளது.";
+        const defs = splitTopLevel(m[3], ",");
+        const nextSchema = [];
+        for (const def of defs) {
+          const dm = def.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+(.+)$/);
+          if (!dm) throw new Error(`Column வரையறை சரியில்லை: "${def}"`);
+          if (nextSchema.some((c) => c.name.toLowerCase() === dm[1].toLowerCase())) throw new Error(`Column '${dm[1]}' இருமுறை உள்ளது.`);
+          nextSchema.push({ name: dm[1], type: dm[2].trim() });
+        }
+        if (!nextSchema.length) throw new Error("குறைந்தபட்சம் ஒரு column வேண்டும்.");
+        schema = nextSchema;
+        rows = [];
+        renderTable([], schemaCols());
+        return `CREATE TABLE வெற்றி: students (${schemaCols().join(", ")}) உருவாக்கப்பட்டது.`;
+      }
+
+      // DROP TABLE
+      m = query.match(/^DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?([A-Za-z_][A-Za-z0-9_]*)$/i);
+      if (m) {
+        if (m[1].toLowerCase() !== "students") throw new Error("இந்த மாதிரியில் 'students' அட்டவணை மட்டுமே ஆதரிக்கப்படுகிறது.");
+        schema = []; rows = [];
+        resultArea.innerHTML = "<p>அட்டவணை நீக்கப்பட்டது.</p>";
+        return "DROP TABLE வெற்றி: students நீக்கப்பட்டது.";
+      }
+
+      // INSERT
+      m = query.match(/^INSERT\s+INTO\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([\s\S]+?)\))?\s*VALUES\s*\(([\s\S]+)\)$/i);
+      if (m) {
+        requireTable(m[1]);
+        const values = splitTopLevel(m[3], ",").map(parseValue);
+        let targetCols;
+        if (m[2]) {
+          const names = splitTopLevel(m[2], ",");
+          targetCols = names.map((n) => resolveColumn(n));
+          if (new Set(targetCols.map((c) => c.name)).size !== targetCols.length) throw new Error("Column பெயர் இருமுறை உள்ளது.");
+        } else {
+          targetCols = schema.slice();
+        }
+        if (values.length !== targetCols.length) {
+          throw new Error(`${targetCols.length} மதிப்புகள் தேவை (${targetCols.map((c) => c.name).join(", ")}); கொடுத்தது ${values.length}.`);
+        }
+        const newRow = {};
+        for (const c of schema) newRow[c.name] = null;
+        targetCols.forEach((c, i) => { newRow[c.name] = coerceValue(c, values[i]); });
+        const pk = primaryKeyName();
+        if (newRow[pk] === null) throw new Error(`Primary Key ('${pk}') NULL ஆக இருக்கக்கூடாது.`);
+        if (rows.some((r) => r[pk] === newRow[pk])) throw new Error(`Primary Key மீறல்: ${pk} = ${newRow[pk]} ஏற்கனவே உள்ளது.`);
+        rows.push(newRow);
+        renderTable(rows, schemaCols());
+        return `INSERT வெற்றி: ${pk} ${newRow[pk]} சேர்க்கப்பட்டது.`;
+      }
+
+      // UPDATE
+      m = query.match(/^UPDATE\s+([A-Za-z_][A-Za-z0-9_]*)\s+SET\s+([\s\S]+?)\s+WHERE\s+([\s\S]+)$/i);
+      if (m) {
+        requireTable(m[1]);
+        const assignments = splitTopLevel(m[2], ",").map((a) => {
+          const am = a.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([\s\S]+)$/);
+          if (!am) throw new Error(`SET பகுதி சரியில்லை: "${a}"`);
+          const col = resolveColumn(am[1]);
+          return { col, value: coerceValue(col, parseValue(am[2])) };
+        });
+        const whereStr = m[3];
+        const targetSet = new Set(rows.filter((r) => matchesWhere(r, whereStr)));
+        const newRows = rows.map((r) => {
+          if (!targetSet.has(r)) return r;
+          const updated = { ...r };
+          for (const { col, value } of assignments) updated[col.name] = value;
+          return updated;
+        });
+        const pk = primaryKeyName();
+        const pkValues = newRows.map((r) => r[pk]);
+        if (new Set(pkValues).size !== pkValues.length) throw new Error(`Primary Key மீறல்: '${pk}' மதிப்பு இரட்டிப்பாகும்.`);
+        rows = newRows;
+        renderTable(rows, schemaCols());
+        return `UPDATE வெற்றி: ${targetSet.size} பதிவு(கள்) புதுப்பிக்கப்பட்டன.`;
+      }
+
+      // DELETE
+      m = query.match(/^DELETE\s+FROM\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+WHERE\s+([\s\S]+))?$/i);
+      if (m) {
+        requireTable(m[1]);
+        const whereStr = m[2];
+        const targets = whereStr ? rows.filter((r) => matchesWhere(r, whereStr)) : rows.slice();
+        const targetSet = new Set(targets);
+        rows = rows.filter((r) => !targetSet.has(r));
+        renderTable(rows, schemaCols());
+        return `DELETE வெற்றி: ${targetSet.size} பதிவு(கள்) நீக்கப்பட்டன.`;
+      }
+
+      // SELECT
+      m = query.match(/^SELECT\s+([\s\S]+?)\s+FROM\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+WHERE\s+([\s\S]+?))?(?:\s+ORDER\s+BY\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+(ASC|DESC))?)?$/i);
+      if (m) {
+        requireTable(m[2]);
+        const colsPart = m[1].trim();
+        const whereStr = m[3];
+        const orderColRaw = m[4];
+        const orderDir = (m[5] || "ASC").toUpperCase();
+        let out = whereStr ? rows.filter((r) => matchesWhere(r, whereStr)) : rows.slice();
+
+        if (/^COUNT\s*\(\s*\*\s*\)$/i.test(colsPart)) {
+          out = [{ "COUNT(*)": out.length }];
+          renderTable(out, ["COUNT(*)"]);
+          return `SELECT வெற்றி: ${out[0]["COUNT(*)"]} பதிவுகள் எண்ணப்பட்டன.`;
+        }
+
+        let orderCol = null;
+        if (orderColRaw) {
+          orderCol = resolveColumn(orderColRaw).name;
+          const dir = orderDir === "DESC" ? -1 : 1;
+          out = out.slice().sort((a, b) => {
+            const av = a[orderCol], bv = b[orderCol];
+            if (av === bv) return 0;
+            if (av === null) return 1;
+            if (bv === null) return -1;
+            return (av > bv ? 1 : -1) * dir;
+          });
+        }
+
+        if (colsPart === "*") {
+          renderTable(out, schemaCols());
+          return `SELECT வெற்றி: ${out.length} பதிவுகள் கிடைத்தன.`;
+        }
+
+        const requested = splitTopLevel(colsPart, ",");
+        if (requested.includes("*")) throw new Error("'*' உடன் மற்ற column-களைச் சேர்க்க முடியாது.");
+        const projCols = requested.map((c) => resolveColumn(c).name);
+        const projected = out.map((r) => {
+          const obj = {};
+          projCols.forEach((c) => { obj[c] = r[c]; });
+          return obj;
+        });
+        renderTable(projected, projCols);
+        return `SELECT வெற்றி: ${projected.length} பதிவுகள் கிடைத்தன.`;
+      }
+
+      throw new Error("இந்த SQL கட்டளை ஆதரிக்கப்படவில்லை. ஆதரவு: CREATE TABLE, DROP TABLE, INSERT, SELECT, UPDATE, DELETE.");
+    }
+
+    function splitSqlStatements(input) {
+      const parts = []; let cur = ""; let quote = null;
+      for (const ch of input) {
+        if (quote) { cur += ch; if (ch === quote) quote = null; continue; }
+        if (ch === "'" || ch === '"') { quote = ch; cur += ch; continue; }
+        if (ch === ";") { if (cur.trim()) parts.push(cur.trim()); cur = ""; continue; }
+        cur += ch;
+      }
+      if (cur.trim()) parts.push(cur.trim());
+      return parts;
+    }
+
+    function runSql() {
+      const statements = splitSqlStatements(sqlInput.value);
+      if (!statements.length) { setStatus("SQL கட்டளையை உள்ளிடவும்.", true); return; }
+      const messages = [];
+      for (const st of statements) {
+        try {
+          messages.push(executeOne(st));
+        } catch (err) {
+          setStatus(`பிழை: ${err.message}`, true);
+          return;
+        }
+      }
+      setStatus(messages.join(" | "), false);
+    }
+
+    document.querySelectorAll("[data-sql]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sqlInput.value = btn.dataset.sql;
+        runSql();
+      });
+    });
+
+    document.getElementById("runBtn").addEventListener("click", runSql);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      schema = clone(DEFAULT_SCHEMA);
+      rows = clone(INITIAL_ROWS);
+      sqlInput.value = "SELECT * FROM students;";
+      renderTable(rows, schemaCols());
+      setStatus("அசல் அட்டவணை (4 பதிவுகள்) மீட்டமைக்கப்பட்டது.");
+    });
+
+    renderTable(rows, schemaCols());
+  </script>
+</body>
+</html>

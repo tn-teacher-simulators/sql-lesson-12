@@ -1,0 +1,19 @@
+{
+  "title": "SQL WHERE & ORDER BY ஊடாடும் சிம்முலேட்டர்",
+  "subject": "Computer Science",
+  "topic": "SQL",
+  "subtopic": "WHERE & ORDER BY",
+  "related_topics": ["SELECT", "INSERT", "UPDATE", "DELETE", "CREATE TABLE"],
+  "class": "12",
+  "teacher_name": "ஆசிரியர் பெயர்",
+  "designation": "PG Assistant / Computer Science Teacher",
+  "school": "பள்ளியின் பெயர்",
+  "district": "மாவட்டம்",
+  "language": "Tamil",
+  "offline_ready": true,
+  "original_work": true,
+  "license_agreed": true,
+  "github_username": "your-github-username",
+  "credits": "",
+  "summary": "SELECT, WHERE, ORDER BY கட்டளைகள் எவ்வாறு அட்டவணையிலிருந்து தேவையான பதிவுகளை வடிகட்டி வரிசைப்படுத்துகின்றன என்பதைக் காட்டும் சிம்முலேட்டர்."
+}

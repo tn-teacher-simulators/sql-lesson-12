@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tn-teacher-simulators.github.io/info.schema.json",
+  "title": "Teacher Simulator info.json",
+  "description": "ஒவ்வொரு சிம்முலேட்டர் folder-இலும் உள்ள info.json-க்கான வடிவம். scripts/validate-submission.mjs இதே விதிகளைச் சரிபார்க்கும்.",
+  "type": "object",
+  "required": [
+    "title",
+    "topic",
+    "subtopic",
+    "class",
+    "teacher_name",
+    "school",
+    "district",
+    "language",
+    "offline_ready",
+    "original_work",
+    "license_agreed",
+    "summary"
+  ],
+  "properties": {
+    "title": { "type": "string", "minLength": 3, "maxLength": 140, "description": "சிம்முலேட்டரின் தலைப்பு" },
+    "subject": { "type": "string", "maxLength": 60, "default": "Computer Science" },
+    "topic": {
+      "type": "string",
+      "enum": ["OOPs", "Database", "SQL"],
+      "description": "Repository தலைப்பு: OOPs / Database / SQL"
+    },
+    "subtopic": { "type": "string", "minLength": 2, "maxLength": 60, "description": "எ.கா. Inheritance, Normalization, WHERE & ORDER BY" },
+    "related_topics": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 60 },
+      "maxItems": 12,
+      "default": []
+    },
+    "class": { "type": ["string", "number"], "description": "\"12\" அல்லது \"11\"" },
+    "teacher_name": { "type": "string", "minLength": 2, "maxLength": 80 },
+    "designation": { "type": "string", "maxLength": 80, "default": "PG Assistant / Computer Science Teacher" },
+    "school": { "type": "string", "minLength": 2, "maxLength": 120 },
+    "district": { "type": "string", "minLength": 2, "maxLength": 60 },
+    "language": { "type": "string", "enum": ["Tamil", "English", "Bilingual"] },
+    "offline_ready": { "type": "boolean" },
+    "original_work": { "const": true, "description": "உங்கள் சொந்த படைப்பு என்ற உறுதி" },
+    "license_agreed": { "const": true, "description": "CC BY-SA 4.0 உரிமத்தில் வெளியிட சம்மதம்" },
+    "github_username": { "type": "string", "maxLength": 39 },
+    "credits": { "type": "string", "maxLength": 300, "default": "" },
+    "summary": { "type": "string", "minLength": 10, "maxLength": 400 }
+  },
+  "additionalProperties": true
+}
