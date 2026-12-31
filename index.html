@@ -25,6 +25,7 @@
       --danger-bg: #fdecec;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
@@ -72,6 +73,27 @@
     }
     select { min-width: 150px; }
     .stats { margin-bottom: 16px; color: var(--muted); font-size: 0.92rem; }
+    .view-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .view-bar .stats { margin-bottom: 0; }
+    .view-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+    .toggle-btn {
+      border: 0; background: transparent; color: var(--ink); padding: 8px 14px;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .toggle-btn + .toggle-btn { border-left: 1px solid var(--line); }
+    .toggle-btn.active { background: var(--accent); color: #fff; }
+    .toggle-btn:focus-visible { outline: 3px solid #8fc7b9; outline-offset: -3px; }
+    .list-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+    table.list { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 860px; }
+    table.list th, table.list td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.list th { background: #f0f4f8; font-weight: 700; white-space: nowrap; }
+    table.list tr:last-child td { border-bottom: 0; }
+    table.list td small { color: var(--muted); display: block; }
+    table.list .num-cell { color: var(--muted); white-space: nowrap; }
+    table.list .score-cell { white-space: normal; }
+    table.list .score-cell .badge { display: inline-block; margin-top: 4px; }
+    table.list .cell-actions { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    table.list .ok-text { color: var(--accent); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
     .card {
       background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
@@ -191,6 +213,7 @@
         </div>
         <div class="actions">
           <a class="btn primary" id="submitLink" href="./README.md">சமர்ப்பிக்க (Fork &amp; PR)</a>
+          <a class="btn" id="portalLink" href="https://tn-teacher-simulators.github.io/" target="_blank" rel="noopener">📋 அனைத்துப் பாடங்களின் பட்டியல்</a>
           <a class="btn" id="repoLink" href="https://github.com/tn-teacher-simulators">GitHub Repository</a>
         </div>
       </div>
@@ -218,8 +241,15 @@
             <option value="true">Offline Ready மட்டும்</option>
           </select>
         </div>
-        <div class="stats" id="statsText">ஏற்றப்படுகிறது...</div>
+        <div class="view-bar">
+          <div class="stats" id="statsText">ஏற்றப்படுகிறது...</div>
+          <div class="view-toggle" role="group" aria-label="காட்சி முறை">
+            <button type="button" class="toggle-btn active" id="viewCards" data-mode="cards" aria-pressed="true">🃏 அட்டைகள்</button>
+            <button type="button" class="toggle-btn" id="viewList" data-mode="list" aria-pressed="false">📋 பட்டியல்</button>
+          </div>
+        </div>
         <div class="grid" id="cardsGrid"></div>
+        <div id="listArea" hidden></div>
       </section>
 
       <section id="leaderboardView" hidden>
@@ -338,12 +368,16 @@
     const ratingTarget = document.getElementById("ratingTarget");
     const ratingFallback = document.getElementById("ratingFallback");
     const ratingSubmit = document.getElementById("ratingSubmit");
+    const listArea = document.getElementById("listArea");
+    const viewCards = document.getElementById("viewCards");
+    const viewList = document.getElementById("viewList");
 
     let allItems = [];
     let boardData = [];
     let prizeConfig = DEFAULT_PRIZES;
     let teacherCounts = new Map();
     let ratingTargetItem = null;
+    let viewMode = "cards";
 
     function escapeHtml(str = "") {
       return String(str).replace(/[&<>"']/g, (m) => ({
@@ -412,9 +446,20 @@
 
       if (!allItems.length) {
         statsText.textContent = "இன்னும் சிம்முலேட்டர்கள் எதுவும் இல்லை.";
-        grid.innerHTML = '<div class="empty">இன்னும் சிம்முலேட்டர்கள் எதுவும் இல்லை.<br />முதல் சிம்முலேட்டரை <a class="link" href="' +
+        const emptyHtml = '<div class="empty">இன்னும் சிம்முலேட்டர்கள் எதுவும் இல்லை.<br />முதல் சிம்முலேட்டரை <a class="link" href="' +
           escapeHtml(CONFIG.org ? `https://github.com/${CONFIG.org}/${CONFIG.repo}#readme` : "#") +
           '" target="_blank" rel="noopener">Fork &amp; PR</a> மூலம் சமர்ப்பிக்கவும்.</div>';
+        if (viewMode === "list") {
+          grid.hidden = true;
+          grid.innerHTML = "";
+          listArea.hidden = false;
+          listArea.innerHTML = emptyHtml;
+        } else {
+          listArea.hidden = true;
+          listArea.innerHTML = "";
+          grid.hidden = false;
+          grid.innerHTML = emptyHtml;
+        }
         return;
       }
 
@@ -434,10 +479,32 @@
       statsText.textContent = `காட்டப்படுபவை: ${filtered.length} / மொத்தம்: ${allItems.length} சிம்முலேட்டர்கள் · ஆசிரியர்கள்: ${shownTeachers}`;
 
       if (!filtered.length) {
-        grid.innerHTML = '<div class="empty">தேடல் அளவுகோலுக்குப் பொருந்தும் சிம்முலேட்டர்கள் எதுவும் இல்லை.</div>';
+        const noneHtml = '<div class="empty">தேடல் அளவுகோலுக்குப் பொருந்தும் சிம்முலேட்டர்கள் எதுவும் இல்லை.</div>';
+        if (viewMode === "list") {
+          grid.hidden = true;
+          grid.innerHTML = "";
+          listArea.hidden = false;
+          listArea.innerHTML = noneHtml;
+        } else {
+          listArea.hidden = true;
+          listArea.innerHTML = "";
+          grid.hidden = false;
+          grid.innerHTML = noneHtml;
+        }
         return;
       }
 
+      if (viewMode === "list") {
+        grid.hidden = true;
+        grid.innerHTML = "";
+        listArea.hidden = false;
+        listArea.innerHTML = renderList(filtered);
+        return;
+      }
+
+      listArea.hidden = true;
+      listArea.innerHTML = "";
+      grid.hidden = false;
       grid.innerHTML = filtered.map((item) => {
         const slug = slugOf(item);
         const url = relativeUrl(slug);
@@ -477,6 +544,70 @@
           </article>
         `;
       }).join("");
+    }
+
+    // 📋 பட்டியல் (list) காட்சி — ஒரே பார்வையில் பாடத் தலைப்பு, ஆசிரியர், சிம்முலேட்டர் இணைப்பு, மதிப்பெண்
+    function renderList(filtered) {
+      const rows = filtered.map((item, idx) => {
+        const slug = slugOf(item);
+        const url = relativeUrl(slug);
+        const infoUrl = url === "#" ? "#" : url + "info.json";
+        const entry = boardEntry(slug);
+        const score = entry ? Number(entry.score ?? entry.final_score ?? 0) : 0;
+        const ratingsCount = entry ? Number(entry.ratings_count ?? entry.judges ?? 0) : 0;
+        const prize = entry && entry.prize ? entry.prize : null;
+        const topicText = [item.topic, item.subtopic].filter(Boolean).join(" · ") || "—";
+        const certUrl = certificateUrl({
+          type: "participation", teacher: item.teacher_name, title: item.title, topic: item.topic,
+          school: item.school, district: item.district
+        });
+        const scoreCell = entry
+          ? `<strong>${escapeHtml(score.toFixed(1))} / 100</strong><small>${escapeHtml(ratingsCount)} மதிப்பீடு · தரவரிசை #${escapeHtml(entry.rank)}</small>` +
+            (prize ? `<span class="badge ${prizeClass(prize.rank)}">${escapeHtml(prize.medal || "🏆")} ${escapeHtml(prize.label || "பரிசு")}</span>` : "")
+          : `<small>— மதிப்பீடு இல்லை</small>`;
+        return `
+          <tr>
+            <td class="num-cell">${idx + 1}</td>
+            <td>
+              <span class="badge">${escapeHtml(topicText)}</span>
+              ${item.class ? `<small>Class ${escapeHtml(item.class)}</small>` : ""}
+              ${item.offline_ready ? `<small class="ok-text">Offline Ready</small>` : ""}
+            </td>
+            <td>
+              <a class="link sim-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(item.title || "தலைப்பிடப்படாத சிம்முலேட்டர்")}</a>
+              ${item.summary ? `<small>${escapeHtml(item.summary)}</small>` : ""}
+            </td>
+            <td>
+              <strong>${escapeHtml(item.teacher_name || "ஆசிரியர்")}</strong>
+              <small>${escapeHtml([item.school, item.district].filter(Boolean).join(", "))}</small>
+            </td>
+            <td class="score-cell">${scoreCell}</td>
+            <td>
+              <div class="cell-actions">
+                <a class="link" href="${escapeHtml(url)}" target="_blank" rel="noopener">▶ இயக்கு</a>
+                <button type="button" class="link-btn rate-btn" data-slug="${escapeHtml(slug)}">⭐ மதிப்பிடு</button>
+                <a class="link" href="${escapeHtml(infoUrl)}" target="_blank" rel="noopener">info.json</a>
+                <a class="link muted-link" href="${escapeHtml(certUrl)}" target="_blank" rel="noopener">🎓 சான்றிதழ்</a>
+              </div>
+            </td>
+          </tr>`;
+      }).join("");
+      return `
+        <div class="list-wrap">
+          <table class="list" id="submissionsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>பாடத் தலைப்பு</th>
+                <th>சிம்முலேட்டர்</th>
+                <th>ஆசிரியர் பெயர்</th>
+                <th>மதிப்பெண்</th>
+                <th>செயல்கள்</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
     }
 
     function criteriaSummary(criteria) {
@@ -677,7 +808,7 @@
       ratingPreview.textContent = `GitHub தாவலில் Issue திறக்கப்பட்டது — அங்கே “Submit new issue” அழுத்தவும். திறக்கவில்லையா? கீழே உள்ள GitHub இணைப்பை அழுத்தவும்.`;
     }
 
-    grid.addEventListener("click", (ev) => {
+    function handleSubmissionClick(ev) {
       const rateBtn = ev.target.closest(".rate-btn");
       if (rateBtn) {
         openRatingModal(rateBtn.dataset.slug || "");
@@ -689,7 +820,25 @@
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-    });
+    }
+    grid.addEventListener("click", handleSubmissionClick);
+    listArea.addEventListener("click", handleSubmissionClick);
+
+    function applyViewButtons() {
+      const isList = viewMode === "list";
+      viewCards.classList.toggle("active", !isList);
+      viewList.classList.toggle("active", isList);
+      viewCards.setAttribute("aria-pressed", String(!isList));
+      viewList.setAttribute("aria-pressed", String(isList));
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode === "list" ? "list" : "cards";
+      applyViewButtons();
+      render();
+    }
+    viewCards.addEventListener("click", () => setViewMode("cards"));
+    viewList.addEventListener("click", () => setViewMode("list"));
     document.getElementById("ratingClose").addEventListener("click", closeRatingModal);
     document.getElementById("ratingCancel").addEventListener("click", closeRatingModal);
     ratingSubmit.addEventListener("click", submitRating);
@@ -732,8 +881,16 @@
 
       buildCriteriaForm();
       populateFilters(allItems);
+      const params = new URLSearchParams(location.search);
+      const viewParam = params.get("view");
+      if (viewParam === "list" || viewParam === "cards") viewMode = viewParam;
+      applyViewButtons();
       render();
       renderBoard();
+
+      // Deep-link: ?rate=<simulation slug> — "⭐ மதிப்பிடு" இணைப்பு நேரடியாக modal-ஐத் திறக்கும்.
+      const rateParam = params.get("rate");
+      if (rateParam && allItems.some((i) => slugOf(i) === rateParam)) openRatingModal(rateParam);
     }
 
     searchInput.addEventListener("input", render);
