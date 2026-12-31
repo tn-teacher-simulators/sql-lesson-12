@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Lesson 12 Simulator</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --ink: #16202a;
+      --muted: #52606d;
+      --line: #d9e2ec;
+      --accent: #0f5c4d;
+      --accent-soft: #e6f4f1;
+      --err-bg: #fdecec;
+      --err-ink: #9b1c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 20px;
+    }
+
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    main {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      resize: vertical;
+    }
+
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .status {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .status.error {
+      background: var(--err-bg);
+      color: var(--err-ink);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    th {
+      background: #f0f4f8;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 16px 20px 28px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>SQL Lesson 12 — ஊடாடும் சிம்முலேட்டர்</h1>
+      <p class="sub">12-ஆம் வகுப்பு கணினி அறிவியல் | `students` அட்டவணையில் SELECT, WHERE, ORDER BY, INSERT, UPDATE, DELETE சோதிக்கவும்</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <div class="presets">
+        <button type="button" data-sql="SELECT * FROM students;">SELECT *</button>
+        <button type="button" data-sql="SELECT name, marks FROM students WHERE marks >= 80 ORDER BY marks DESC;">WHERE + ORDER BY</button>
+        <button type="button" data-sql="INSERT INTO students VALUES (105, 'Divya', 'XII-A', 91);">INSERT</button>
+        <button type="button" data-sql="UPDATE students SET marks = 95 WHERE rollno = 102;">UPDATE</button>
+        <button type="button" data-sql="DELETE FROM students WHERE rollno = 103;">DELETE</button>
+      </div>
+
+      <textarea id="sqlInput">SELECT * FROM students;</textarea>
+
+      <div class="bar">
+        <button type="button" class="primary" id="runBtn">இயக்கு (Run SQL)</button>
+        <button type="button" id="resetBtn">அசல் அட்டவணை (Reset)</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div id="statusBox" class="status">தயார். ஒரு SQL கட்டளையை இயக்கவும்.</div>
+      <div id="resultArea"></div>
+    </section>
+  </main>
+
+  <footer>
+    @created by P.MuthuKumar, GGHSS, Pochampalli, Kri
+  </footer>
+
+  <script>
+    const INITIAL_ROWS = [
+      { rollno: 101, name: "Anitha", class: "XII-A", marks: 88 },
+      { rollno: 102, name: "Bala", class: "XII-A", marks: 74 },
+      { rollno: 103, name: "Chandru", class: "XII-B", marks: 62 },
+      { rollno: 104, name: "Deepa", class: "XII-B", marks: 93 }
+    ];
+
+    let rows = structuredClone(INITIAL_ROWS);
+
+    const sqlInput = document.getElementById("sqlInput");
+    const statusBox = document.getElementById("statusBox");
+    const resultArea = document.getElementById("resultArea");
+
+    function setStatus(msg, isError = false) {
+      statusBox.textContent = msg;
+      statusBox.classList.toggle("error", isError);
+    }
+
+    function renderTable(data) {
+      if (!data.length) {
+        resultArea.innerHTML = "<p>காட்டக்கூடிய பதிவுகள் இல்லை.</p>";
+        return;
+      }
+      const cols = Object.keys(data[0]);
+      const head = cols.map(c => `<th>${c}</th>`).join("");
+      const body = data.map(r =>
+        "<tr>" + cols.map(c => `<td>${r[c]}</td>`).join("") + "</tr>"
+      ).join("");
+      resultArea.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function parseValue(raw) {
+      const t = raw.trim();
+      if (/^'.*'$/.test(t) || /^".*"$/.test(t)) return t.slice(1, -1);
+      if (!Number.isNaN(Number(t))) return Number(t);
+      return t;
+    }
+
+    function runSql() {
+      const query = sqlInput.value.trim().replace(/;+$/, "").trim();
+      if (!query) {
+        setStatus("SQL கட்டளையை உள்ளிடவும்.", true);
+        return;
+      }
+
+      try {
+        // SELECT
+        let m = query.match(/^SELECT\s+(.+?)\s+FROM\s+students(?:\s+WHERE\s+(.+?))?(?:\s+ORDER\s+BY\s+([a-zA-Z0-9_]+)(?:\s+(ASC|DESC))?)?$/i);
+        if (m) {
+          const [, colsPart, wherePart, orderCol, orderDir] = m;
+          let out = rows.filter(r => {
+            if (!wherePart) return true;
+            const wm = wherePart.match(/^([a-zA-Z0-9_]+)\s*(>=|<=|=|>|<)\s*(.+)$/);
+            if (!wm) throw new Error("WHERE நிபந்தனையைச் சரிபார்க்கவும்.");
+            const [, col, op, valRaw] = wm;
+            const left = r[col];
+            const right = parseValue(valRaw);
+            if (left === undefined) throw new Error(`'${col}' என்ற நெடுவரிசை இல்லை.`);
+            if (op === ">=") return left >= right;
+            if (op === "<=") return left <= right;
+            if (op === "=") return left == right;
+            if (op === ">") return left > right;
+            if (op === "<") return left < right;
+            return false;
+          });
+
+          if (orderCol) {
+            const dir = (orderDir || "ASC").toUpperCase() === "DESC" ? -1 : 1;
+            out = [...out].sort((a, b) => (a[orderCol] > b[orderCol] ? dir : a[orderCol] < b[orderCol] ? -dir : 0));
+          }
+
+          if (colsPart.trim() !== "*") {
+            const cols = colsPart.split(",").map(c => c.trim());
+            out = out.map(r => {
+              const obj = {};
+              cols.forEach(c => {
+                if (!(c in r)) throw new Error(`'${c}' என்ற நெடுவரிசை இல்லை.`);
+                obj[c] = r[c];
+              });
+              return obj;
+            });
+          }
+
+          renderTable(out);
+          setStatus(`SELECT வெற்றி: ${out.length} பதிவுகள் கிடைத்தன.`);
+          return;
+        }
+
+        // INSERT
+        m = query.match(/^INSERT\s+INTO\s+students\s+VALUES\s*\((.+)\)$/i);
+        if (m) {
+          const parts = m[1].split(",").map(parseValue);
+          if (parts.length !== 4) throw new Error("4 மதிப்புகள் (rollno, name, class, marks) தேவை.");
+          const newRow = { rollno: Number(parts[0]), name: String(parts[1]), class: String(parts[2]), marks: Number(parts[3]) };
+          rows.push(newRow);
+          renderTable(rows);
+          setStatus(`INSERT வெற்றி: Roll No ${newRow.rollno} சேர்க்கப்பட்டது.`);
+          return;
+        }
+
+        // UPDATE
+        m = query.match(/^UPDATE\s+students\s+SET\s+([a-zA-Z0-9_]+)\s*=\s*(.+?)\s+WHERE\s+([a-zA-Z0-9_]+)\s*=\s*(.+)$/i);
+        if (m) {
+          const [, setCol, setValRaw, wCol, wValRaw] = m;
+          const setVal = parseValue(setValRaw);
+          const wVal = parseValue(wValRaw);
+          let count = 0;
+          rows = rows.map(r => {
+            if (r[wCol] == wVal) {
+              count++;
+              return { ...r, [setCol]: setVal };
+            }
+            return r;
+          });
+          renderTable(rows);
+          setStatus(`UPDATE வெற்றி: ${count} பதிவுகள் புதுப்பிக்கப்பட்டன.`);
+          return;
+        }
+
+        // DELETE
+        m = query.match(/^DELETE\s+FROM\s+students\s+WHERE\s+([a-zA-Z0-9_]+)\s*=\s*(.+)$/i);
+        if (m) {
+          const [, wCol, wValRaw] = m;
+          const wVal = parseValue(wValRaw);
+          const before = rows.length;
+          rows = rows.filter(r => r[wCol] != wVal);
+          renderTable(rows);
+          setStatus(`DELETE வெற்றி: ${before - rows.length} பதிவுகள் நீக்கப்பட்டன.`);
+          return;
+        }
+
+        throw new Error("இந்த மாதிரியில் SELECT, INSERT, UPDATE, DELETE கட்டளைகள் ஆதரிக்கப்படுகின்றன.");
+      } catch (err) {
+        setStatus(`பிழை: ${err.message}`, true);
+      }
+    }
+
+    document.querySelectorAll("[data-sql]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sqlInput.value = btn.dataset.sql;
+        runSql();
+      });
+    });
+
+    document.getElementById("runBtn").addEventListener("click", runSql);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      rows = structuredClone(INITIAL_ROWS);
+      sqlInput.value = "SELECT * FROM students;";
+      renderTable(rows);
+      setStatus("அசல் அட்டவணை மீட்டமைக்கப்பட்டது.");
+    });
+
+    renderTable(rows);
+  </script>
+</body>
+</html>
