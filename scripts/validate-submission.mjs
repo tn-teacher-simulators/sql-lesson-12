@@ -12,9 +12,12 @@ const MAX_FOLDER = 15 * 1024 * 1024;  // 15 MB
 const MAX_SINGLE = 8 * 1024 * 1024;   // 8 MB
 const FOLDER_RE = /^[a-z0-9][a-z0-9-]{2,59}$/;
 
-const REQUIRED_TEXT = ["title", "topic", "subtopic", "class", "teacher_name", "school", "district", "language", "summary"];
-const MAX_LEN = { title: 140, topic: 40, subtopic: 60, class: 10, teacher_name: 80, designation: 80, school: 120, district: 60, language: 20, summary: 400, credits: 300 };
+const REQUIRED_TEXT = ["title", "topic", "subtopic", "class", "teacher_name", "school", "district", "language", "summary", "github_username"];
+const MAX_LEN = { title: 140, topic: 40, subtopic: 60, class: 10, teacher_name: 80, designation: 80, school: 120, district: 60, language: 20, summary: 400, credits: 300, github_username: 39 };
 const REQUIRED_TRUE = ["original_work", "license_agreed"];
+// GitHub username: letters/digits/hyphens, starts & ends alphanumeric, max 39; placeholder rejected.
+const GITHUB_USERNAME_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
+const PLACEHOLDER_USERNAMES = new Set(["your-github-username", "உங்கள்-github-பயனர்-பெயர்"]);
 
 const EXTERNAL_PATTERNS = [
   { re: /<script[^>]+\bsrc\s*=\s*["'](?:\/\/|https?:\/\/)/i, msg: "external <script src>" },
@@ -93,7 +96,10 @@ function validate(dir) {
     for (const k of REQUIRED_TRUE) {
       if (info[k] !== true) errors.push(`info.json: "${k}": true என்று உறுதிப்படுத்த வேண்டும்.`);
     }
-    if (info.github_username !== undefined && typeof info.github_username !== "string") errors.push('info.json: "github_username" string ஆக இருக்க வேண்டும்.');
+    const gh = typeof info.github_username === "string" ? info.github_username.trim() : "";
+    if (gh && (PLACEHOLDER_USERNAMES.has(gh.toLowerCase()) || !GITHUB_USERNAME_RE.test(gh))) {
+      errors.push('info.json: "github_username" சரியான GitHub பயனர் பெயராக இருக்க வேண்டும் (எ.கா. pmk2k7; placeholder வேண்டாம்). ஆசிரியர் மதிப்பீடு அமைப்புக்கு இது அவசியம்.');
+    }
     if (info.related_topics !== undefined && !Array.isArray(info.related_topics)) errors.push('info.json: "related_topics" array ஆக இருக்க வேண்டும்.');
   }
 

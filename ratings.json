@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-31T04:47:43.851Z",
+  "scale": {
+    "clarity": {
+      "label": "கல்வித் தெளிவு",
+      "max": 30,
+      "rating": "1-5"
+    },
+    "functioning": {
+      "label": "இயங்குதன்மை",
+      "max": 25,
+      "rating": "1-5"
+    },
+    "design": {
+      "label": "வடிவமைப்பு & மொழி",
+      "max": 20,
+      "rating": "1-5"
+    },
+    "innovation": {
+      "label": "புதுமை",
+      "max": 15,
+      "rating": "1-5"
+    },
+    "offline": {
+      "label": "இணையச் சார்பின்மை",
+      "max": 10,
+      "rating": "1-5"
+    }
+  },
+  "submissions": {},
+  "invalid": []
+}

@@ -1,22 +1,24 @@
 # பங்களிப்பு வழிகாட்டி (Contributing)
 
-இந்தத் தளத்தில் தமிழ்நாடு பள்ளிக் கல்வி ஆசிரியர்கள் தாங்கள் உருவாக்கிய ஊடாடும் சிம்முலேட்டர்களைச் சமர்ப்பிக்கலாம்.
+இந்தத் தளத்தில் தமிழ்நாடு பள்ளிக் கல்வி ஆசிரியர்கள் தாங்கள் உருவாக்கிய ஊடாடும் சிம்முலேட்டர்களைச் சமர்ப்பிக்கலாம். ஒவ்வொரு repository-ம் ஒரு பாடத் தலைப்பு; ஒவ்வொரு ஆசிரியரும் அதில் **எத்தனை சிம்முலேட்டர்கள் வேண்டுமானாலும்** சமர்ப்பிக்கலாம்.
 
 ## 1. யார் சமர்ப்பிக்கலாம்?
 - தமிழ்நாடு பள்ளிக் கல்வி ஆசிரியர்கள் (தனியாகவோ சிறு குழுவாகவோ).
-- ஒரே ஆசிரியர் பல சிம்முலேட்டர்களைச் சமர்ப்பிக்கலாம்; பரிசுக்கு ஒவ்வொரு தலைப்பிலும் சிறந்த ஒன்று கருதப்படும்.
+- **ஒரே ஆசிரியர் ஒரே பாடத்தில் பல சிம்முலேட்டர்களைச் சமர்ப்பிக்கலாம்** — ஒவ்வொன்றும் தனி folder, தனி `index.html`, தனி `info.json`. (எ.கா. `kala-csv-reader`, `kala-csv-writer`, `kala-csv-filter`.)
 - ஒவ்வொரு சமர்ப்பிப்பும் GitHub **Fork → Pull Request** வழியாக மட்டுமே ஏற்கப்படும்.
+- சமர்ப்பிப்பு merge ஆன பிறகு, அந்த ஆசிரியர் gallery-யில் உள்ள **மற்ற ஆசிரியர்களின்** சிம்முலேட்டர்களை இயக்கிப் பார்த்து மதிப்பிடலாம் (ஆசிரியர் மதிப்பீடு / Peer Review).
 
 ## 2. கோப்புறை மற்றும் கோப்புகள்
-```
+```text
 submissions/<topic>/<ஆசிரியர்-பெயர்>-<தலைப்பு>/
 ├── index.html      # சிம்முலேட்டர் (கட்டாயம்)
 ├── info.json       # விவரங்கள் (கட்டாயம்)
 └── assets/...      # படங்கள்/CSS/JS (விருப்பம்; சிறியதாக வைக்கவும்)
 ```
 - Folder பெயர் **ஆங்கில lowercase எழுத்துகள், எண்கள், hyphen** மட்டும்: `^[a-z0-9][a-z0-9-]{2,59}$`
-  - சரி: `kala-inheritance`, `arun-normalization-3nf`
+  - சரி: `kala-inheritance`, `arun-normalization-3nf`, `kala-csv-reader`, `kala-csv-writer`
   - தவறு: `Kala_Inheritance`, `ரேவதி SQL`, இடைவெளி உள்ள பெயர்கள்
+- ஒரே ஆசிரியரின் பல சிம்முலேட்டர்கள் ஒவ்வொன்றும் **தனித்துவமான folder பெயர்** பெற வேண்டும்.
 - `info.json`-ஐ root-ல் உள்ள `info.sample.json`-இலிருந்து நகலெடுத்து நிரப்பவும்.
 - `index.html` ஒற்றைத் தொடக்கப் புள்ளியாக இருக்க வேண்டும்; `assets/`-ல் உள்ள கோப்புகளை relative path-ல் (`./assets/...`) இணைக்கவும்.
 
@@ -27,12 +29,13 @@ submissions/<topic>/<ஆசிரியர்-பெயர்>-<தலைப்�
 - வீடியோ/பெரிய படங்கள்/டேட்டாசெட் வேண்டாம்; சிறிய SVG/PNG மட்டும்.
 
 ## 4. `info.json` fields
+
 | Field | கட்டாயம் | விளக்கம் |
 |---|---|---|
 | `title` | ஆம் | சிம்முலேட்டர் தலைப்பு |
 | `subject` | பரிந்துரை | `Computer Science` |
-| `topic` | ஆம் | `OOPs` / `Database` / `SQL` (repo-க்கு ஏற்ப) |
-| `subtopic` | ஆம் | எ.கா. `Inheritance`, `Normalization`, `WHERE & ORDER BY` |
+| `topic` | ஆம் | `OOPs` / `Database` / `SQL` / `Python with CSV` / `Python with C++` (repo-க்கு ஏற்ப) |
+| `subtopic` | ஆம் | எ.கா. `Inheritance`, `Normalization`, `WHERE & ORDER BY`, `csv.DictReader` |
 | `related_topics` | விருப்பம் | தொடர்புடைய subtopic-களின் array |
 | `class` | ஆம் | `"12"` (அல்லது `"11"`) |
 | `teacher_name` | ஆம் | ஆசிரியர் பெயர் |
@@ -43,7 +46,7 @@ submissions/<topic>/<ஆசிரியர்-பெயர்>-<தலைப்�
 | `offline_ready` | ஆம் | `true` / `false` |
 | `original_work` | ஆம் | `true` (உங்கள் சொந்த படைப்பு) |
 | `license_agreed` | ஆம் | `true` (CC BY-SA 4.0 சம்மதம்) |
-| `github_username` | பரிந்துரை | உங்கள் GitHub பயனர் பெயர் |
+| `github_username` | **ஆம்** | உங்கள் GitHub பயனர் பெயர் (எ.கா. `pmk2k7`). ஆசிரியர் மதிப்பீடு கொடுக்கவும், சொந்த சிம்முலேட்டரை மதிப்பிடுவதைத் தடுக்கவும் கட்டாயம். Placeholder (`your-github-username`) ஏற்கப்படாது. |
 | `credits` | பரிந்துரை | பிறர் code/படம்/AI உதவி இருந்தால் விவரம்; இல்லையென்றால் `""` |
 | `summary` | ஆம் | 1–2 வாக்கிய விளக்கம் |
 
@@ -56,13 +59,15 @@ submissions/<topic>/<ஆசிரியர்-பெயர்>-<தலைப்�
 
 ## 6. சமர்ப்பிக்கும் முறை
 1. இந்த repository-ஐ **Fork** செய்யவும்.
-2. உங்கள் fork-ல் `submissions/<topic>/<folder>/` உருவாக்கி `info.json`, `index.html` (மற்றும் assets) சேர்க்கவும்.
+2. உங்கள் fork-ல் `submissions/<topic>/<folder>/` உருவாக்கி `info.json`, `index.html` (மற்றும் assets) சேர்க்கவும். இரண்டாவது/மூன்றாவது சிம்முலேட்டராக இருந்தால் புதிய folder பெயரில் மீண்டும் செய்யவும்.
 3. உள்ளூரில் சோதிக்க: `node scripts/validate-submission.mjs --all` (Node.js 18+ தேவை) அல்லது `python -m http.server 8000` → `http://localhost:8000/submissions/<topic>/<folder>/`.
 4. **Commit** → **Contribute** → **Open pull request**; PR template-ஐ நிரப்பவும்.
 5. GitHub Actions **Validate submission** தானாக இயங்கி, தவறு இருந்தால் PR-ல் error காட்டும். சரியானதும் ஒருங்கிணைப்பாளர் merge செய்வார்.
 
 ## 7. Merge ஆன பிறகு என்ன நடக்கும்?
-- `Deploy gallery to Pages` workflow `submissions-manifest.json`-ஐ தானாக உருவாக்கி gallery-யை deploy செய்யும் (~1–2 நிமிடம்).
+- `Deploy gallery to Pages` workflow `submissions-manifest.json`, `ratings.json`, `leaderboard.json`-ஐ உருவாக்கி gallery-யை deploy செய்யும் (~1–2 நிமிடம்).
 - உங்கள் சிம்முலேட்டர் gallery card-ஆகத் தானாகத் தோன்றும்; நேரடி URL: `https://tn-teacher-simulators.github.io/<repo>/submissions/<topic>/<folder>/`.
+- **மற்ற ஆசிரியர்கள் மதிப்பீடு:** gallery card-ல் உள்ள **⭐ மதிப்பிடு** பொத்தானைப் பயன்படுத்தி மற்ற ஆசிரியர்கள் 1–5 மதிப்பெண் கொடுப்பார்கள். அந்த மதிப்பீடுகளின் அடிப்படையில் **🏆 மதிப்பீடு & பரிசு** tab-ல் தரவரிசை, பரிசு வெற்றியாளர்கள், சான்றிதழ்கள் தானாக உருவாக்கப்படும்.
+- உங்கள் சிம்முலேட்டர் merge ஆனதும், நீங்களும் gallery-யில் உள்ள மற்ற ஆசிரியர்களின் சிம்முலேட்டர்களை மதிப்பிடலாம் (சொந்தச் சிம்முலேட்டரை மட்டும் மதிப்பிட முடியாது).
 - மதிப்பீடு, தரவரிசை, பரிசு விதிகள்: [EVALUATION.md](EVALUATION.md).
-- **Deadline:** அறிவிக்கப்பட்ட தேதிக்கு முன் **merge ஆன** PR மட்டுமே பரிசு மதிப்பீட்டுக்கு எடுத்துக்கொள்ளப்படும் (தேதி README / repository Announcement-ல் பார்க்கவும்).
+- **Deadline:** `prizes.json`-ல் உள்ள தேதி / repository Announcement-ல் அறிவிக்கப்பட்ட தேதிக்கு முன் **merge ஆன** PR மட்டுமே பரிசு மதிப்பீட்டுக்கு எடுத்துக்கொள்ளப்படும்.

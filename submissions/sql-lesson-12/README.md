@@ -23,3 +23,9 @@
 4. PR template-ஐ நிரப்பவும்; GitHub Actions தானாகச் சரிபார்க்கும்.
 
 > மாதிரி: [`muthukumar-sql-lesson12/`](muthukumar-sql-lesson12/) — CREATE TABLE, INSERT, SELECT, WHERE (AND/OR/LIKE), ORDER BY, COUNT(*), UPDATE, DELETE ஆகியவற்றை இயக்கிப் பார்க்கும் offline சிம்முலேட்டர்.
+
+## ஒரே ஆசிரியர் பல சிம்முலேட்டர்கள்
+
+- ஒரே ஆசிரியர் இந்தப் பாடத்தில் **எத்தனை சிம்முலேட்டர்கள் வேண்டுமானாலும்** தனித்தனி folder-களாகச் சமர்ப்பிக்கலாம்.
+- ஒவ்வொரு folder-க்கும் தனி `index.html` + `info.json` (சரியான `github_username` உடன்) இருக்க வேண்டும்.
+- Merge ஆன பிறகு gallery card-ல் உள்ள **⭐ மதிப்பிடு** மூலம் மற்ற ஆசிரியர்கள் 1–5 மதிப்பெண் கொடுப்பார்கள்; மதிப்பெண் அடிப்படையில் தரவரிசை & பரிசு. விதிகள்: [EVALUATION.md](../../EVALUATION.md).

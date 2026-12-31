@@ -4,11 +4,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  issues:
+    types: [opened, edited, deleted, reopened, closed]
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: pages
@@ -22,14 +25,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Build manifest and leaderboard
+
+      - name: Build peer ratings and leaderboard
+        run: node scripts/build-ratings.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+
+      - name: Comment rating result on issue
+        if: github.event_name == 'issues' && (github.event.action == 'opened' || github.event.action == 'edited')
+        continue-on-error: true
+        run: node scripts/rating-feedback.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+
+      - name: Build manifest
         run: node scripts/build-manifest.mjs
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
+
   deploy:
     needs: build
     runs-on: ubuntu-latest

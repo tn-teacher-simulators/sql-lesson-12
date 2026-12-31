@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://tn-teacher-simulators.github.io/info.schema.json",
   "title": "Teacher Simulator info.json",
-  "description": "ஒவ்வொரு சிம்முலேட்டர் folder-இலும் உள்ள info.json-க்கான வடிவம். scripts/validate-submission.mjs இதே விதிகளைச் சரிபார்க்கும்.",
+  "description": "ஒவ்வொரு சிம்முலேட்டர் folder-இலும் உள்ள info.json-க்கான வடிவம். scripts/validate-submission.mjs இதே விதிகளைச் சரிபார்க்கும். ஒரே ஆசிரியர் ஒரே பாடத்தில் பல சிம்முலேட்டர்களை (பல folder-கள்) சமர்ப்பிக்கலாம்.",
   "type": "object",
   "required": [
     "title",
@@ -16,6 +16,7 @@
     "offline_ready",
     "original_work",
     "license_agreed",
+    "github_username",
     "summary"
   ],
   "properties": {
@@ -23,10 +24,10 @@
     "subject": { "type": "string", "maxLength": 60, "default": "Computer Science" },
     "topic": {
       "type": "string",
-      "enum": ["OOPs", "Database", "SQL"],
-      "description": "Repository தலைப்பு: OOPs / Database / SQL"
+      "enum": ["OOPs", "Database", "SQL", "Python with CSV", "Python with C++"],
+      "description": "Repository தலைப்பு: OOPs / Database / SQL / Python with CSV / Python with C++"
     },
-    "subtopic": { "type": "string", "minLength": 2, "maxLength": 60, "description": "எ.கா. Inheritance, Normalization, WHERE & ORDER BY" },
+    "subtopic": { "type": "string", "minLength": 2, "maxLength": 60, "description": "எ.கா. Inheritance, Normalization, WHERE & ORDER BY, csv.DictReader" },
     "related_topics": {
       "type": "array",
       "items": { "type": "string", "maxLength": 60 },
@@ -42,7 +43,13 @@
     "offline_ready": { "type": "boolean" },
     "original_work": { "const": true, "description": "உங்கள் சொந்த படைப்பு என்ற உறுதி" },
     "license_agreed": { "const": true, "description": "CC BY-SA 4.0 உரிமத்தில் வெளியிட சம்மதம்" },
-    "github_username": { "type": "string", "maxLength": 39 },
+    "github_username": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 39,
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$",
+      "description": "உங்கள் GitHub பயனர் பெயர் — ஆசிரியர் மதிப்பீடு (peer review) கொடுக்கவும், சொந்த சிம்முலேட்டரை மதிப்பிடுவதைத் தடுக்கவும் கட்டாயம்"
+    },
     "credits": { "type": "string", "maxLength": 300, "default": "" },
     "summary": { "type": "string", "minLength": 10, "maxLength": 400 }
   },
