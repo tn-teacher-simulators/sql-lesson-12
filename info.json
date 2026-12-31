@@ -1,0 +1,15 @@
+{
+  "title": "SQL Lesson 12 — ஊடாடும் Query & Table சிம்முலேட்டர்",
+  "subject": "Computer Science",
+  "topic": "Database",
+  "subtopic": "SQL Lesson 12",
+  "class": "12",
+  "teacher_name": "P.MuthuKumar",
+  "designation": "PG Assistant / Computer Science Teacher",
+  "school": "GGHSS, Pochampalli",
+  "district": "Krishnagiri",
+  "language": "Tamil",
+  "offline_ready": true,
+  "credits": "@created by P.MuthuKumar, GGHSS, Pochampalli, Kri",
+  "summary": "CREATE TABLE, INSERT, SELECT, WHERE, ORDER BY, UPDATE, DELETE ஆகிய SQL Lesson 12 கட்டளைகளை உலாவியிலேயே இயக்கிப் பார்க்கும் Offline சிம்முலேட்டர்."
+}
