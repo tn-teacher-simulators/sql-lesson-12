@@ -5,7 +5,7 @@
 - **நேரலைத் தொகுப்பு (GitHub Pages):** https://tn-teacher-simulators.github.io/sql-lesson-12/
 - **ஒருங்கிணைப்பு:** P.MuthuKumar, GGHSS, Pochampalli, Krishnagiri
 - **இந்த Repository-இன் தலைப்பு:** SQL — Lesson 12 (Structured Query Language)
-- **ஏனைய தலைப்புகள்:** [OOPs](https://github.com/tn-teacher-simulators/oops) · [Database](https://github.com/tn-teacher-simulators/database)
+- **ஏனைய தலைப்புகள்:** [OOPs](https://github.com/tn-teacher-simulators/oops) · [Database](https://github.com/tn-teacher-simulators/database) · [Python with CSV](https://github.com/tn-teacher-simulators/python-with-csv) · [Python with C++](https://github.com/tn-teacher-simulators/python-with-cpp)
 - **பங்களிப்பு விதிகள்:** [CONTRIBUTING.md](CONTRIBUTING.md) · **மதிப்பீடு & பரிசு:** [EVALUATION.md](EVALUATION.md) · **உரிமம்:** [LICENSE](LICENSE)
 
 ---
